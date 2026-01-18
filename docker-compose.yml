@@ -1,0 +1,27 @@
+services:
+  party-pics:
+    build: .
+    container_name: party-pics
+    ports:
+      - "3000:3000"
+    environment:
+      # Accept self-signed printer certificates
+      - NODE_TLS_REJECT_UNAUTHORIZED=0
+
+      # Printer configuratie - pas aan naar je printer IP
+      - PRINTER_IP=10.0.0.7
+      - PRINTER_NAME=EPSON_ET-4850
+
+      # Party configuratie
+      - PARTY_NAME=Mijn Feestje 🎉
+      - PRINT_SIZE=10x15
+
+      # Photo booth instellingen
+      - BOOTH_COUNTDOWN=3
+      - BOOTH_AUTOPRINT=true
+      - BOOTH_STRIP_MODE=false
+      - BOOTH_STRIP_PHOTOS=3
+    restart: unless-stopped
+    # Netwerk mode host voor directe printer toegang
+    # Uncomment dit als IPP niet werkt via bridge network
+    # network_mode: host

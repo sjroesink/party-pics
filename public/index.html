@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="theme-color" content="#6366f1">
+  <title>Party Pics 📸</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: linear-gradient(135deg, #1e1b4b 0%, #312e81 50%, #4338ca 100%);
+      min-height: 100vh;
+      color: white;
+      padding: 20px;
+    }
+
+    .container {
+      max-width: 500px;
+      margin: 0 auto;
+    }
+
+    header {
+      text-align: center;
+      padding: 30px 0;
+    }
+
+    h1 {
+      font-size: 2.5rem;
+      margin-bottom: 10px;
+      text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+    }
+
+    .subtitle {
+      color: #c7d2fe;
+      font-size: 1.1rem;
+    }
+
+    .upload-area {
+      background: rgba(255,255,255,0.1);
+      backdrop-filter: blur(10px);
+      border: 3px dashed rgba(255,255,255,0.3);
+      border-radius: 20px;
+      padding: 40px 20px;
+      text-align: center;
+      transition: all 0.3s ease;
+      cursor: pointer;
+      margin-bottom: 20px;
+    }
+
+    .upload-area:hover, .upload-area.dragover {
+      border-color: #818cf8;
+      background: rgba(255,255,255,0.15);
+      transform: scale(1.02);
+    }
+
+    .upload-icon {
+      font-size: 4rem;
+      margin-bottom: 15px;
+    }
+
+    .upload-text {
+      font-size: 1.2rem;
+      margin-bottom: 10px;
+    }
+
+    .upload-hint {
+      color: #a5b4fc;
+      font-size: 0.9rem;
+    }
+
+    #fileInput {
+      display: none;
+    }
+
+    .preview-container {
+      display: none;
+      background: rgba(255,255,255,0.1);
+      border-radius: 20px;
+      padding: 20px;
+      margin-bottom: 20px;
+    }
+
+    .preview-container.active {
+      display: block;
+    }
+
+    .preview-image {
+      width: 100%;
+      border-radius: 12px;
+      margin-bottom: 15px;
+    }
+
+    .print-btn {
+      width: 100%;
+      padding: 18px;
+      font-size: 1.3rem;
+      font-weight: bold;
+      background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+      color: white;
+      border: none;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .print-btn:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 30px rgba(16, 185, 129, 0.4);
+    }
+
+    .print-btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .cancel-btn {
+      width: 100%;
+      padding: 12px;
+      font-size: 1rem;
+      background: transparent;
+      color: #a5b4fc;
+      border: 2px solid rgba(255,255,255,0.2);
+      border-radius: 12px;
+      cursor: pointer;
+      margin-top: 10px;
+    }
+
+    .status {
+      display: none;
+      text-align: center;
+      padding: 30px;
+      background: rgba(255,255,255,0.1);
+      border-radius: 20px;
+      margin-bottom: 20px;
+    }
+
+    .status.active {
+      display: block;
+    }
+
+    .status-icon {
+      font-size: 4rem;
+      margin-bottom: 15px;
+    }
+
+    .status-text {
+      font-size: 1.3rem;
+      margin-bottom: 10px;
+    }
+
+    .status-hint {
+      color: #a5b4fc;
+    }
+
+    .printer-status {
+      background: rgba(255,255,255,0.1);
+      border-radius: 12px;
+      padding: 15px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .printer-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: #ef4444;
+    }
+
+    .printer-dot.online {
+      background: #10b981;
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.5; }
+    }
+
+    .spinner {
+      width: 60px;
+      height: 60px;
+      border: 4px solid rgba(255,255,255,0.2);
+      border-top-color: #818cf8;
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+      margin: 0 auto 20px;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    footer {
+      text-align: center;
+      padding: 30px 0;
+      color: #a5b4fc;
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>📸 Party Pics</h1>
+      <p class="subtitle">Upload je foto en print direct!</p>
+    </header>
+
+    <div class="printer-status" id="printerStatus">
+      <div class="printer-dot" id="printerDot"></div>
+      <span id="printerText">Printer controleren...</span>
+    </div>
+
+    <div class="upload-area" id="uploadArea">
+      <div class="upload-icon">📷</div>
+      <div class="upload-text">Tik om een foto te kiezen</div>
+      <div class="upload-hint">of sleep een foto hierheen</div>
+      <input type="file" id="fileInput" accept="image/*" capture="environment">
+    </div>
+
+    <div class="preview-container" id="previewContainer">
+      <img class="preview-image" id="previewImage" alt="Preview">
+      <button class="print-btn" id="printBtn">
+        <span>🖨️</span> Print deze foto!
+      </button>
+      <button class="cancel-btn" id="cancelBtn">Andere foto kiezen</button>
+    </div>
+
+    <div class="status" id="statusContainer">
+      <div class="spinner" id="spinner"></div>
+      <div class="status-icon" id="statusIcon"></div>
+      <div class="status-text" id="statusText"></div>
+      <div class="status-hint" id="statusHint"></div>
+      <button class="cancel-btn" id="newPhotoBtn" style="display:none;">Nog een foto printen</button>
+    </div>
+
+    <footer>
+      <p>Gemaakt met ❤️ voor het feest</p>
+    </footer>
+  </div>
+
+  <script>
+    const uploadArea = document.getElementById('uploadArea');
+    const fileInput = document.getElementById('fileInput');
+    const previewContainer = document.getElementById('previewContainer');
+    const previewImage = document.getElementById('previewImage');
+    const printBtn = document.getElementById('printBtn');
+    const cancelBtn = document.getElementById('cancelBtn');
+    const statusContainer = document.getElementById('statusContainer');
+    const printerDot = document.getElementById('printerDot');
+    const printerText = document.getElementById('printerText');
+
+    let selectedFile = null;
+
+    // Check printer status
+    async function checkPrinter() {
+      try {
+        const res = await fetch('/api/printer/status');
+        const data = await res.json();
+
+        if (data.online) {
+          printerDot.classList.add('online');
+          printerText.textContent = `Printer klaar (${data.queuedJobs || 0} in wachtrij)`;
+        } else {
+          printerDot.classList.remove('online');
+          printerText.textContent = 'Printer offline';
+        }
+      } catch (e) {
+        printerDot.classList.remove('online');
+        printerText.textContent = 'Kan printer niet bereiken';
+      }
+    }
+
+    checkPrinter();
+    setInterval(checkPrinter, 10000);
+
+    // Drag and drop
+    uploadArea.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      uploadArea.classList.add('dragover');
+    });
+
+    uploadArea.addEventListener('dragleave', () => {
+      uploadArea.classList.remove('dragover');
+    });
+
+    uploadArea.addEventListener('drop', (e) => {
+      e.preventDefault();
+      uploadArea.classList.remove('dragover');
+      if (e.dataTransfer.files[0]) {
+        handleFile(e.dataTransfer.files[0]);
+      }
+    });
+
+    uploadArea.addEventListener('click', () => fileInput.click());
+    fileInput.addEventListener('change', () => {
+      if (fileInput.files[0]) {
+        handleFile(fileInput.files[0]);
+      }
+    });
+
+    function handleFile(file) {
+      if (!file.type.startsWith('image/')) {
+        alert('Alleen foto\'s zijn toegestaan!');
+        return;
+      }
+
+      selectedFile = file;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        previewImage.src = e.target.result;
+        uploadArea.style.display = 'none';
+        previewContainer.classList.add('active');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    cancelBtn.addEventListener('click', () => {
+      selectedFile = null;
+      fileInput.value = '';
+      previewContainer.classList.remove('active');
+      uploadArea.style.display = 'block';
+    });
+
+    printBtn.addEventListener('click', async () => {
+      if (!selectedFile) return;
+
+      printBtn.disabled = true;
+      previewContainer.classList.remove('active');
+      statusContainer.classList.add('active');
+      showStatus('loading', 'Foto wordt verwerkt...', 'Even geduld');
+
+      const formData = new FormData();
+      formData.append('photo', selectedFile);
+
+      try {
+        const res = await fetch('/api/upload', {
+          method: 'POST',
+          body: formData
+        });
+
+        const data = await res.json();
+
+        if (data.success) {
+          showStatus('success', 'Foto wordt geprint!', 'Je foto komt er zo aan! 🎉');
+        } else {
+          throw new Error(data.error || 'Upload failed');
+        }
+      } catch (error) {
+        showStatus('error', 'Er ging iets mis', error.message);
+      }
+
+      printBtn.disabled = false;
+    });
+
+    function showStatus(type, text, hint) {
+      const spinner = document.getElementById('spinner');
+      const icon = document.getElementById('statusIcon');
+      const statusText = document.getElementById('statusText');
+      const statusHint = document.getElementById('statusHint');
+      const newPhotoBtn = document.getElementById('newPhotoBtn');
+
+      spinner.style.display = type === 'loading' ? 'block' : 'none';
+      icon.style.display = type === 'loading' ? 'none' : 'block';
+
+      if (type === 'success') {
+        icon.textContent = '✅';
+        newPhotoBtn.style.display = 'block';
+      } else if (type === 'error') {
+        icon.textContent = '❌';
+        newPhotoBtn.style.display = 'block';
+      }
+
+      statusText.textContent = text;
+      statusHint.textContent = hint;
+    }
+
+    document.getElementById('newPhotoBtn').addEventListener('click', () => {
+      selectedFile = null;
+      fileInput.value = '';
+      statusContainer.classList.remove('active');
+      uploadArea.style.display = 'block';
+      document.getElementById('newPhotoBtn').style.display = 'none';
+    });
+  </script>
+</body>
+</html>

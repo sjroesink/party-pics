@@ -1,0 +1,20 @@
+{
+  "name": "party-pics",
+  "version": "1.0.0",
+  "description": "Party photo printing station - upload and print photos directly",
+  "main": "src/server.js",
+  "type": "module",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js"
+  },
+  "dependencies": {
+    "express": "^4.18.2",
+    "multer": "^2.0.2",
+    "ipp": "^2.0.1",
+    "sharp": "^0.33.2",
+    "pdfkit": "^0.14.0",
+    "cors": "^2.8.5",
+    "uuid": "^9.0.1"
+  }
+}
